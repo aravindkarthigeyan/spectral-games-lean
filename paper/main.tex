@@ -1,0 +1,773 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[letterpaper,left=1.05in,right=1.05in,top=1in,bottom=1in,headheight=15pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage{microtype,graphicx,booktabs,xcolor}
+\definecolor{link}{HTML}{145476}
+\definecolor{muted}{HTML}{475762}
+\usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,pdftitle={Spectral thresholds and almost-sure extinction},pdfauthor={aravindkarthigeyan},pdfsubject={Entropy games, branching processes and nonexpansive maps}]{hyperref}
+\title{Spectral thresholds and almost-sure extinction}
+\author{aravindkarthigeyan}
+\date{24 December 2026}
+\makeatletter
+\newcommand{\draftheading}{%
+  {\LARGE\bfseries \@title\par}
+  \vspace{8pt}
+  {\large Polynomial-time algorithms from approximate fixed points\par}
+  \vspace{9pt}
+  {\small\color{muted}Contributor \enspace \href{https://github.com/aravindkarthigeyan}{\@author}\quad
+    \textperiodcentered\quad Research draft \quad \@date}}
+\def\ps@paper{\let\@oddfoot\@empty\let\@evenfoot\@empty
+  \def\@oddhead{\vbox{\hbox to\textwidth{\small\color{muted}\itshape\leftmark\hfill\normalfont\small\thepage}\vskip5pt\hrule height .3pt}}
+  \let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{paper}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\enspace #1}{}}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{1.5pt}
+\linespread{1.06}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\arraystretch}{1.1}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\N}{\mathbb N}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\AAset}{\mathcal A}
+\newcommand{\BBset}{\mathcal B}
+\newcommand{\good}{\operatorname{Good}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+\thispagestyle{plain}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\begin{center}
+\draftheading
+\end{center}
+\begin{abstract}
+We give deterministic polynomial-time algorithms for two threshold problems.
+The first asks whether one choice of the rows of a nonnegative matrix $A$
+makes $\rho(AB)<t$ for every choice of the rows of $B$. The second asks
+whether a player can force almost-sure extinction in a turn-based branching
+game. Both reduce to finding a point of small residual for a nonexpansive
+map of a cube. An integer comparison then gives the exact answer, even at
+equality. For branching games, the main step is to perturb each mean row
+toward one supported offspring vector. The perturbation distinguishes
+critical populations with the same mean matrix and opposite survival
+behavior. One approximate fixed point suffices for all initial types.
+\end{abstract}
+
+\section{Introduction}
+Start with one individual. If every individual has exactly one child,
+the population survives forever. Suppose instead that each individual
+tosses a fair coin, independently, and has either two children or none.
+The expected population is still one in every generation, yet extinction
+is almost sure.
+
+The mean matrix in both examples is $[1]$. Its spectral radius puts both
+processes exactly on the boundary between growth and decay. The difference
+appears if we move the mean a little toward an outcome the parent can
+actually produce. In the first process the mean must stay at one. In the
+second we can move it toward zero.
+
+We prove that the same test works with several types, even when some
+types cannot reach others and players choose the offspring laws. The size of the
+perturbation can be fixed before either player chooses a strategy.
+
+\begin{theorem}\label{thm:main}
+For explicitly listed finite inputs with rational data in binary, the following
+problems are decidable in deterministic polynomial time.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item Given two compatible nonnegative matrix families with independent
+row choices and a rational $t$, decide whether
+$\min_{A}\max_{B}\rho(AB)<t$.
+\item In a turn-based branching simple stochastic game, determine all types
+from which the extinction player can force extinction with probability one.
+\end{enumerate}
+\end{theorem}
+
+The first problem is the strict comparison underlying entropy games
+with independent rows~\cite{asarin}. The second also decides qualitative
+termination in one-exit recursive games~\cite{ey}. For both problems we
+apply the approximate fixed-point theorem of OpenAI~\cite{fp}.
+The point it returns need not be close to any particular fixed point.
+The proof shows why a bound on the residual alone decides a strict inequality.
+
+\newpage
+\section{The matrix game}\label{sec:matrix}
+Let $\AAset$ consist of the $n$-by-$r$ matrices obtained by choosing row $i$
+from a finite nonempty list $\AAset_i$. Define the $r$-by-$n$ family
+$\BBset$ in the same way. All entries are nonnegative rationals and
+$n\ge1$. We write $\rho$ for the usual spectral radius over $\mathbb C$.
+
+Row independence matters. Each of the two matrices
+$\operatorname{diag}(1,0)$ and $\operatorname{diag}(0,1)$ has radius one.
+If their rows can be chosen independently, the zero matrix is also available.
+With $B=I$ the answer at $t=1/2$ changes.
+
+For $t\le0$ the answer is always negative. Otherwise clear denominators by
+multiplying the families by positive integers $d,e$, respectively, chosen so
+that also $s=d\cdot e\cdot t$ is integral. We now use $\AAset,\BBset$ for the scaled families. If their entries are at most $U_A,U_B$, then $AB$ has integer
+entries in $[0,U]$ for $U=rU_AU_B$. For $x>0$ put
+\begin{equation}\label{eq:row}
+  w_j=\max_{b\in\BBset_j} b\cdot x,\qquad
+  F_i(x)=\min_{a\in\AAset_i}a\cdot w.
+\end{equation}
+Here and below vector inequalities are coordinatewise. Scanning each row
+list once computes $F$. It is monotone and positively homogeneous.
+
+\topic{Two inequalities.}
+Suppose $\rho(AB)<s$ for one $A$ and every $B$. Choose the rows of $B$ that
+attain the maxima in~\eqref{eq:row}. Then $\rho(AB)<s$ and
+$F(x)\le ABx$. Conversely, if no such $A$ exists, choose the rows of $A$
+attaining the minima. There is a reply $B$ with $\rho(AB)\ge s$.
+Since $Bx\le w$ and $A\ge0$, we have $ABx\le F(x)$.
+
+The asymmetry is useful. In the first case $A$ is fixed and $B$ responds
+to $x$. In the second case $A$ is chosen from $x$ and $B$ responds to
+$A$. Computing $F(x)$ requires neither a winning policy nor an eigenvector.
+
+\topic{Allowing a set of starts.}
+For a nonnegative square matrix $M$ and a nonempty set $S$ of indices, let
+$R_M(S)$ consist of vertices reachable from $S$ along edges
+$i\to j$ with $M_{ij}>0$, allowing paths of length zero. Write
+\[
+  \good_S(M)\quad\Longleftrightarrow\quad
+      \rho(M_{R_M(S),R_M(S)})<s .
+\]
+For each question with start set $S$, we require the following property of
+$F$. For every $x>0$ there is an integer matrix $M$ in $[0,U]^{n\times n}$
+satisfying the relevant line of the table.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Answer & Spectral condition & Inequality at $x$\\
+\midrule
+Yes & $\good_S(M)$ & $F(x)\le Mx$\\
+No  & $\neg\good_S(M)$ & $Mx\le F(x)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the matrix question, $S$ is the full index set. In a branching game
+it will be a singleton. Different starts may require different matrices.
+We will use the same map $F$ for every start.
+
+\newpage
+\section{A strict comparison from a small residual}\label{sec:log}
+Fix integers $n,s\ge1$ and $U\ge0$. Throughout this section $F$ maps
+positive vectors to nonnegative vectors, is monotone and positively
+homogeneous, and satisfies the table in Section~\ref{sec:matrix}.
+We first quantify how little we may lower the threshold.
+
+\begin{lemma}[Separation]\label{lem:gap}
+Put $L=n!(s+U+1)^n$ and $K=8L$. If $N$ is a nonnegative integer matrix
+of order $m\in[1,n]$ with entries at most $U$, then either $\rho(N)=s$
+or $|\rho(N)-s|>4/K$.
+\end{lemma}
+\begin{proof}
+The sum of the absolute coefficients of $p(X)=\det((s+X)I-N)$
+is at most $m!(s+U+1)^m\le L$, by expanding the determinant.
+Perron--Frobenius gives the real root $u=\rho(N)-s$.
+If $0<|u|\le1$, divide $p$ by the largest power of $X$ that divides it.
+The remaining constant term is a nonzero integer. At $u$ its absolute value
+is at most $L|u|$. Hence $|u|\ge1/L$. The case $|u|>1$ is immediate.
+\end{proof}
+
+Simply substituting $s$ in the characteristic polynomial could give
+zero even when the Perron root is larger. Removing the power of $X$
+takes care of that possibility. Set
+\[
+  \lambda=s-2/K,\qquad \beta=s-3/K,\qquad
+  \delta=\frac{1}{4K(s+1)} .
+\]
+We will use $0<\beta<\lambda$ and
+\begin{equation}\label{eq:slack}
+  e^\delta\le2,\qquad \beta e^\delta<\lambda,\qquad \lambda e^\delta<s .
+\end{equation}
+Indeed $e^\delta\le1+2\delta$ and $2s\delta<1/K$.
+
+\topic{The logarithmic map.}
+Choose $b$ with $s+U+1\le 2^b$. All logarithms are natural unless
+indicated otherwise. Define the integer levels
+\begin{equation}\label{eq:levels}
+ a=3+n^2+bn,\qquad H=1+a(n+1),\qquad C=H+n(b+1)+2 .
+\end{equation}
+Since $n!\le 2^{n^2}$, we have $K\le2^a$ and
+$\log(2LK^n)\le(n+1)\log K<H$. We want to compare $F(x)$ with
+$\lambda x$. To give the coordinates room to grow at different rates,
+allow $1\le x_i\le e^C$ and work with $y_i=\log x_i$. The map that
+divides $F(x)$ by $\lambda$ and clips it to this box becomes
+\begin{equation}\label{eq:log}
+  G_i(y)=\min\!\left\{C,\ \log\max\!\left\{1,\frac{F_i(e^y)}{\lambda}\right\}\right\}.
+\end{equation}
+The exponential acts coordinatewise. If $\norm{y-y'}\le d$, the two
+exponential vectors bound one another up to the factor $e^d$.
+The same holds after applying $F$, dividing by $\lambda$ and taking the
+maximum with one. Taking logs and clipping at $C$ gives
+$\norm{G(y)-G(y')}\le d$. This also covers rows that vanish identically.
+
+\begin{theorem}[Threshold test]\label{thm:cut}
+Let $y\in[0,C]^n$ satisfy $\norm{G(y)-y}\le\delta$.
+For every admissible start set $S$, a yes answer implies $y_i<H$ for all
+$i\in S$. A no answer implies $y_i>H$ for at least one $i\in S$.
+\end{theorem}
+
+\newpage
+\section{Why the threshold test works}\label{sec:proof}
+\begin{proof}[Proof of Theorem~\ref{thm:cut}]
+Write $x=e^y$ and take the matrix $M$ promised at $x$. Put
+$R=R_M(S)$ and $N=M_{R,R}$. The set $R$ contains $S$ and is closed
+under outgoing edges. Thus $(Mx)_R=Nx_R$.
+
+\topic{A yes answer.}
+Here $F(x)\le Mx$ and $\rho(N)<s$. By Lemma~\ref{lem:gap},
+$\rho(N)<\beta$. The upper bound on the residual gives
+\[
+   x_R\le e^\delta\left(\one+\frac{Nx_R}{\lambda}\right)
+        \le 2\one+\frac{Nx_R}{\beta}.
+\]
+The upper clipping in~\eqref{eq:log} can only improve this inequality.
+We need an upper bound on $x_R$ independent of both $y$ and the matrix
+that was chosen for it.
+
+Let $c=Ks-3$ and $Q=cI-KN$. Then $Qx_R\le 2c\one$.
+Since $\rho(N/\beta)<1$, the inverse of $Q$ is the nonnegative matrix
+$c^{-1}\sum_{\ell\ge0}(N/\beta)^\ell$. In particular,
+$x_R\le Q^{-1}(2c\one)$. The determinant of $Q$ is a nonzero integer.
+In each numerator in Cramer's rule, one column has entries $2c$ and the
+other entries have absolute value at most $c+KU$. Writing $m=|R|$ yields
+\begin{equation}\label{eq:small}
+   x_i\le 2c\,m!(c+KU)^{m-1}\le 2LK^n\qquad(i\in R).
+\end{equation}
+Taking logarithms gives $y_i<H$ throughout $R$.
+
+\topic{A no answer.}
+Now $Mx\le F(x)$ and $\rho(N)\ge s$. Suppose $y_i\le H$ on $S$.
+For every edge $i\to j$, integrality gives $e^{y_j}\le F_i(x)$.
+It follows that
+\[
+    y_j-\log s\le G_i(y)\le y_i+\delta.
+\]
+The first inequality survives clipping because $y_j-\log s\le C$.
+This is the reason for working with integer rows. Following a simple path
+from $S$ to any $j\in R$ gives
+\[
+    y_j\le H+n(b+1)=C-2.
+\]
+Consequently $G_j(y)\le y_j+\delta<C$ on $R$. We have proved, using
+only the clipped inequalities, that the upper clip is inactive wherever
+we need to remove it. Equation~\eqref{eq:log} now gives
+\[
+    Nx_R\le F(x)_R\le \lambda e^\delta x_R<s x_R.
+\]
+This is impossible. Conjugating $N$ by the diagonal matrix with diagonal
+$x_R>0$ gives a matrix whose row sums are all strictly less than $s$.
+Its spectral radius is therefore strictly less than $s$.
+\end{proof}
+
+\topic{The scalar case.}
+For $F(x)=rx$ with $r>0$ integral, the map adds $\log(r/\lambda)$
+to $y$ and clips the result to $[0,C]$. If $r<s$, then $r<\beta$,
+so by~\eqref{eq:slack} the shift is less than $-\delta$. Any point
+of residual at most $\delta$ must lie in $[0,\delta]$. If $r=s$,
+the shift is already greater than $\delta$, forcing the point into
+$[C-\delta,C]$. Had we divided by $s$ instead of $\lambda$, every
+point of the interval would have been fixed at equality.
+
+\newpage
+\section{Which populations survive?}\label{sec:survival}
+Consider a branching process with $n$ types. An individual of type $i$
+has $k_{io,j}$ children of type $j$ under outcome $o$, where each
+$k_{io,j}$ is a nonnegative integer. The outcomes form a finite list
+with probabilities $p_{io}>0$ summing to one. Individuals reproduce
+independently. The mean matrix has rows $M_i=\sum_o p_{io}k_{io}$.
+Extinction means that some generation is empty.
+
+\begin{center}
+\includegraphics[width=.92\linewidth]{offspring.pdf}\par
+\vspace{4pt}
+\begin{minipage}{.94\linewidth}\small
+\textsc{Figure 1.} Two laws for a parent of type $A$. Type $B$ is sterile.
+Both mean matrices have rows $(1,1)$ and $(0,0)$. Under Law I there is
+always one $A$. Under Law II the $A$ population dies out almost surely,
+followed one generation later by the last $B$.
+\end{minipage}
+\end{center}
+
+The support graph has edges $i\to j$ when $M_{ij}>0$. Within a strongly
+connected component $J$, count only children in $J$. Call $J$
+\emph{singular} if every supported outcome at every type in $J$ has
+exactly one such child. The word refers to the offspring law.
+
+\begin{lemma}\label{lem:survive}
+Survival from $i$ has positive probability exactly when $i$ can reach a
+component $J$ that is singular or satisfies $\rho(M_{J,J})>1$.
+\end{lemma}
+\begin{proof}
+For $z\in[0,1]^n$ write
+\[
+    P_i(z)=\sum_o p_{io}\left(1-\prod_j(1-z_j)^{k_{io,j}}\right).
+\]
+Independence makes $P^\ell(\one)_i$ the probability of a nonempty
+generation $\ell$ starting from one $i$. These probabilities decrease
+to the survival vector $z^*$. Continuity gives $P(z^*)=z^*$, and
+monotonicity gives $z\le z^*$ whenever $z\le P(z)$ in the cube.
+
+First work inside a single component, suppressing external children.
+Write $N$ for its mean matrix and $r=\rho(N)$. A singular component
+survives with certainty. If $r>1$, take a positive Perron vector $v$ and
+choose $z=tv$ with $t>0$ small enough that $z\le\one$ and every
+$w=k_{io}\cdot z$ satisfies $w\le1-1/r$. The first two terms of
+inclusion--exclusion give
+\[
+   1-\prod_j(1-z_j)^{k_{io,j}}\ \ge\ w-w^2\ \ge\ w/r.
+\]
+Averaging shows $P(z)\ge Nz/r=z$, proving positive survival.
+
+\newpage
+Conversely, positive survival at one type propagates back along every path,
+so inside the component $z^*>0$. The union bound gives
+$z^*=P(z^*)\le Nz^*$. If $r\le1$, multiplying by a positive left
+Perron vector forces $r=1$ and equality in every row. Equality must hold
+for every supported outcome. Two internal children would have a positive
+probability of both surviving, making the union bound strict. Thus each
+outcome has at most one internal child. Since $N\one\le\one$, pairing
+once more with the left vector forces $N\one=\one$. Every outcome
+has exactly one internal child.
+
+Finally, internal survival gives survival in the full process from every
+ancestor. For the converse, among the reachable components with positive
+survival choose one with no successor of positive survival outside itself.
+All external children have survival probability zero. Restricting the
+fixed-point equation to this component gives a positive fixed point for
+its internal process. This proves the claim.
+\end{proof}
+
+\section{A perturbation at criticality}\label{sec:pert}
+Choose an integer $D\ge1$ such that $DM$ has integral entries in $[0,U_0]$.
+For a selection $\sigma$ of one supported outcome per type put
+\begin{equation}\label{eq:eta}
+ E=8D\,n!(D+U_0+1)^n,\qquad \eta=1/E,\qquad
+ M^\sigma_i=(1-\eta)M_i+\eta k_{i,\sigma(i)} .
+\end{equation}
+This preserves the support graph. A zero mean entry is zero in every
+supported outcome, and every positive entry retains a positive fraction
+of its mass. Write $R=R_M(\{i\})$.
+
+\begin{theorem}[Perturbation]\label{thm:pert}
+Extinction from $i$ is almost sure if and only if some selection $\sigma$
+satisfies $\rho(M^\sigma_{R,R})<1$.
+\end{theorem}
+\begin{proof}
+Consider an internal block $N=M_{J,J}$ of radius $r$ and the corresponding
+block $N'$ of $M^\sigma$. If $r>1$, apply Lemma~\ref{lem:gap} to $DN$
+at threshold $D$. It gives $r>1+4\eta$. Therefore
+\[
+   \rho(N')\ge(1-\eta)r>(1-\eta)(1+4\eta)>1 ,
+\]
+since $\eta\le1/8$. If $J$ is singular, every $N'$ has row sums one.
+Neither obstruction can be removed by choosing different outcomes.
+
+Suppose now $r\le1$ and $J$ is nonsingular. Choose $v>0$ with $Nv=rv$.
+At each $i\in J$ select an outcome minimizing
+$\sum_{j\in J} k_{io,j}v_j$. The minimum is at most the expectation,
+so $N'v\le rv$. This suffices when $r<1$.
+
+Let $r=1$. If $\rho(N')=1$, a positive left Perron vector of $N'$
+forces $N'v=v$. The minimum in each row then equals the expectation.
+Every supported outcome must satisfy
+\begin{equation}\label{eq:identity}
+     \sum_{j\in J} k_{io,j}v_j=v_i .
+\end{equation}
+Take a type of minimum weight $v_i$. It must have exactly one internal
+child, of that same minimum weight. Hence the minimum-weight types are
+closed under all internal edges. Strong connectivity makes $v$ constant,
+and~\eqref{eq:identity} makes $J$ singular, a contradiction.
+
+Selections on distinct components use disjoint rows. Choose them on
+each reachable component as above and arbitrarily elsewhere. In component
+order the reachable matrix is block triangular, so its spectral radius
+is the maximum of the diagonal block radii. Lemma~\ref{lem:survive}
+finishes the proof.
+\end{proof}
+
+\newpage
+In Figure~1, the first diagonal entry stays at one under Law~I. Under
+Law~II, selecting the outcome with just a $B$ gives
+\[
+ M^{\mathrm I}=\begin{pmatrix}1&1\\0&0\end{pmatrix},\qquad
+ M^{\mathrm{II}}=\begin{pmatrix}1-\eta&1\\0&0\end{pmatrix}.
+\]
+The $B$ child contributes one to the total offspring count under either
+law. Since $B$ is sterile, this child has no effect on the spectral radius.
+
+\section{From branching processes to games}\label{sec:game}
+Each type now belongs to one of two players, Eve and Sam. For each
+individual, its owner chooses an action from a nonempty finite list at
+its type. The action specifies an offspring law as in Section~\ref{sec:survival}.
+Eve maximizes the probability of extinction and Sam minimizes it.
+We use the strategy conventions of~\cite[Section 9]{ey}. Players can
+condition choices on the history of the population. A static policy
+uses a fixed action at each type the player owns.
+
+Etessami and Yannakakis~\cite[Theorems 9.1 and 9.2]{ey} prove that these
+games have a value and both players have optimal deterministic static
+policies. Thus the value from $i$ is one exactly when some static policy
+$p$ of Eve gives almost-sure extinction against every static policy $q$
+of Sam. Indeed, if the value is one, Eve can use her optimal static
+policy. Conversely, play $p$ against Sam's optimal static policy. The
+extinction probability is then one and is bounded above by the value.
+
+Take a common denominator $D$ for the probabilities of all actions.
+Write them as $p_{iao}/D$ with positive integer numerators, and let
+$W$ bound the individual offspring counts $k_{iao,j}$. Use $U_0=DW$
+in~\eqref{eq:eta}. Set $s=DE$ and form the integer rows
+\begin{equation}\label{eq:scaled}
+  N_{ia}=\sum_o p_{iao}k_{iao},\qquad
+  L_{iao}=(E-1)N_{ia}+D k_{iao}.
+\end{equation}
+Each such row is a perturbed mean row multiplied by $s$. Each entry is
+at most $U=sW$. This single scaling works before $p$ or $q$ is known.
+
+Write $M(p,q,\sigma)$ for the matrix of rows~\eqref{eq:scaled} with the
+actions fixed by $p,q$ and the outcomes selected by $\sigma$.
+By Theorem~\ref{thm:pert} the question for start $i$ becomes
+\begin{equation}\label{eq:order}
+   \exists p\ \forall q\ \exists\sigma\qquad
+   \good_{\{i\}}\bigl(M(p,q,\sigma)\bigr).
+\end{equation}
+The last choice is a witness to extinction for the fixed pair of policies.
+It can depend on both policies. In the game itself, offspring are always
+sampled from the given distribution.
+
+\newpage
+\begin{proposition}\label{prop:game}
+A single map satisfies the two inequalities of Section~\ref{sec:matrix}
+for~\eqref{eq:order} at every starting type. It is given by
+\[
+  f_{ia}(x)=\min_o L_{iao}\cdot x,\qquad
+  F_i(x)=
+   \begin{cases}
+     \min_a f_{ia}(x)&\text{if Eve owns }i,\\
+     \max_a f_{ia}(x)&\text{if Sam owns }i .
+   \end{cases}
+\]
+\end{proposition}
+\begin{proof}
+Fix $x>0$. If~\eqref{eq:order} holds, take a witnessing $p$ and let Sam
+maximize $f_{ia}(x)$ at his types. Take a good selector for this reply.
+At Eve's types her chosen action gives at least the minimum, and at Sam's
+types the maximum is attained. Every outcome gives at least the inner
+minimum. Thus $F(x)\le M(p,q,\sigma)x$.
+
+If~\eqref{eq:order} fails, let Eve minimize $f_{ia}(x)$ at her types.
+Some reply makes every selector bad. For this pair of policies take
+the outcome attaining each inner minimum. This gives
+$M(p,q,\sigma)x\le F(x)$, as required.
+\end{proof}
+
+The map is monotone and positively homogeneous. Applying
+Theorem~\ref{thm:cut} to each singleton gives all answers from a single
+vector. Neither the policies nor the reachable subgraphs are enumerated.
+
+\topic{Who chooses the law?}
+Give the owner of $A$ in Figure~1 a choice between the two laws at
+each reproduction. Take $D=2$, $W=2$ and $n=2$. Then $E=1568$ and
+$s=3136$. For $x>0$ the inner minima for the two actions are
+\[
+   f_{A,\mathrm I}(x)=3136x_A+3136x_B,\qquad
+   f_{A,\mathrm{II}}(x)=3134x_A+3136x_B.
+\]
+The row at $B$ is zero. If Eve owns $A$, the outer minimum takes
+Law~II and both types pass the test. If Sam owns $A$, the outer
+maximum takes Law~I. Now extinction is certain only from $B$. Testing
+the full matrix at both starts would give the wrong answer at $B$.
+
+\section{The fixed-point computation}\label{sec:fp}
+The remaining task is to find a point with the required residual. Work
+on $[-1,1]^n$, with the change of variables
+\begin{equation}\label{eq:cube}
+  y=C(z+\one)/2,\qquad g(z)=2G(y)/C-\one,\qquad k=2+a+b+C .
+\end{equation}
+The two scale factors cancel in the Lipschitz bound, so $g$ is a
+nonexpansive self-map in maximum norm. Since $K\le 2^a$, $s+1\le2^b$
+and $C/2\le2^C$, we have
+\[
+  \norm{g(z)-z}\le2^{-k}\quad\Longrightarrow\quad
+  \norm{G(y)-y}\le (C/2)2^{-k}\le\delta .
+\]
+
+\newpage
+We use the following part of the fixed-point theorem of OpenAI. The
+oracle receives a dyadic point in the cube and a requested precision $m$.
+It returns a point in the cube on the grid $2^{-m}\mathbb Z^n$, with
+maximum error at most $2^{-m}$. We use explicit binary fixed-point
+strings for dyadics and unary precision parameters. In particular, an
+$m$-bit reply writes all $m$ fractional bits per coordinate.
+
+\begin{theorem}[OpenAI {\cite[Theorem 8]{fp}}]\label{thm:fp}
+Given this evaluation oracle for a nonexpansive self-map $g$ of
+$[-1,1]^n$, a deterministic algorithm finds a dyadic $z$ in the cube
+with $\norm{g(z)-z}\le2^{-k}$ in bit time polynomial in $n,k$,
+counting the bits exchanged with the oracle.
+\end{theorem}
+
+\topic{Four guard bits.}
+The entries of $e^y$ can be large. Even a small error in them might be
+magnified by the matrix entries. To avoid paying for this magnification
+in the precision estimate, measure the error before applying $F$, in
+logarithmic coordinates.
+
+\begin{lemma}\label{lem:guard}
+Let $\epsilon=2^{-(m+4)}$. Compute $X$ within $\epsilon$ of $e^y$
+in maximum norm. Evaluate $F(X)$ exactly and approximate each
+$\log\max\{1,F_i(X)/\lambda\}$ within $\epsilon$. Clip at $C$, rescale
+as in~\eqref{eq:cube}, round to the nearest $m$-bit grid point and
+project onto the cube. The result meets the oracle specification.
+\end{lemma}
+\begin{proof}
+Each $X_i\ge 1-\epsilon\ge1/2$, so
+$\norm{\log X-y}\le 2\epsilon$ by the mean value theorem.
+The nonexpansion argument after~\eqref{eq:log} holds for arbitrary
+real input vectors, including $\log X$ outside the box. Thus changing
+the exponentials costs at most $2\epsilon$ after taking logarithms.
+The second approximation contributes at most $\epsilon$.
+Clipping cannot enlarge either error. Rescaling multiplies the sum by
+$2/C\le2$. Rounding costs at most $2^{-m-1}$, and projection cannot
+increase distance to $g(z)$. The total error is at most
+$6\epsilon+2^{-m-1}<2^{-m}$.
+\end{proof}
+
+\topic{Decoding.}
+Write the returned coordinate as $z_i=u_i/2^{m_i}$. For each required
+index test the integer inequality
+\begin{equation}\label{eq:decode}
+ C\bigl(u_i+2^{m_i}\bigr)<2H\,2^{m_i}.
+\end{equation}
+This is just $y_i<H$. In the matrix game require all the comparisons to
+hold. For extinction report exactly the types whose comparison holds.
+
+Any point meeting the requested residual gives the same decisions.
+The steps below summarize both algorithms.
+
+\begin{center}
+\begin{minipage}{.975\linewidth}
+\hrule\smallskip
+\textbf{Algorithm 1.}\enspace Strict comparison and almost-sure extinction
+\smallskip\hrule
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\item For matrices with $t\le0$, return no. Otherwise form $F,s,U$
+by~\eqref{eq:row} for matrices or Proposition~\ref{prop:game} for a branching game.
+\item Choose the least $b$ with $s+U+1\le2^b$. Compute
+$\lambda,H,C,k$ as in Sections~\ref{sec:log} and~\ref{sec:fp}.
+\item Run the algorithm of Theorem~\ref{thm:fp} on~\eqref{eq:cube} at precision $k$.
+Use Lemma~\ref{lem:guard} to answer its queries.
+\item Form the set $T$ of indices satisfying~\eqref{eq:decode}.
+Return $T$ for extinction, or test $T=\{1,\ldots,n\}$ for matrices.
+\end{enumerate}
+\hrule
+\end{minipage}
+\end{center}
+
+\newpage
+\section{Bit complexity}\label{sec:bits}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The row constructions and Theorem~\ref{thm:cut} prove correctness
+once the search returns a valid point. We bound the computation in terms
+of the total length of the explicit lists, with all integers in binary and
+rational numbers given by numerator and denominator.
+
+\topic{Preparing the query.}
+A product of denominators has bit length at most the sum of their bit
+lengths plus one. Use such products for the common denominators and
+include the denominator of $t$ in $d$ in the matrix case. Computing
+$s,U$ in Section~\ref{sec:matrix} takes polynomial time.
+
+In the branching game take $a_0$ with $D+DW+1\le2^{a_0}$, choosing the
+least such integer. Since $n!\le2^{n^2}$ and $D,W+1\le2^{a_0}$,
+the threshold $s=DE$ from~\eqref{eq:eta} satisfies
+\[
+     s+sW+1 \le 2^{\,4+n^2+a_0 n+3a_0}.
+\]
+Thus the transformed rows have polynomial bit length even with binary
+offspring counts. The scale $K=8n!(s+U+1)^n$ used in the fixed-point
+computation is calculated \emph{after} this transformation.
+Choose the least $b$ with $s+U+1\le2^b$. The integers $H,C,k$ are
+polynomial in the original input length, even when written in unary.
+
+\topic{Exponentials.}
+For $0\le y_i\le C$ sum the terms of the exponential series of degrees
+$0$ through $N-1$, with $N=\max\{6\lceil y_i\rceil,m+6\}$.
+The first omitted term is at most $(e y_i/N)^N\le2^{-N}$ and successive
+ratios are at most $1/6$. Flooring the sum to $m+6$ fractional bits
+therefore leaves error less than $2^{-(m+4)}$. A common denominator is
+$N!$ times the $N$th power of the denominator of $y_i$. Its bit length
+is polynomial in the query and input lengths. The integer part of the sum
+uses $O(C+1)$ bits.
+
+In~\eqref{eq:row} both scans use the same dyadic denominator,
+since multiplication by a scaled entry is multiplication by an integer.
+The same holds for the outcome scan in Proposition~\ref{prop:game}.
+Each sum adds at most the logarithm of the number of summands, rounded
+up, to the largest bit length. Dividing by $\lambda$ then produces
+a rational of polynomial bit length.
+
+\topic{Logarithms.}
+For a rational $w\ge1$ write $w=2^j v$ with $1\le v<2$ using bit lengths
+and a comparison. For $u=v,2$ put $t_u=(u-1)/(u+1)$. Use
+\[
+ \log u=2\sum_{\ell=0}^{N-1}\frac{t_u^{2\ell+1}}{2\ell+1}+R_N,
+ \qquad 0\le R_N\le\frac{2(1/3)^{2N+1}}{1-1/9}<2^{-N}.
+\]
+Take $N=m+6+\lceil\log_2(j+2)\rceil$ to compute $j\log 2+\log v$.
+The denominator of $t_u$ to the power $2N+1$ times the product of the
+first $N$ odd integers clears the sum. Again the bit lengths are polynomial.
+
+Thus each call costs polynomial time in the input length, the query
+length and $m$, and Lemma~\ref{lem:guard} certifies its accuracy.
+Theorem~\ref{thm:fp} bounds the number and length of the calls. The final
+shifts in~\eqref{eq:decode} cost polynomial time in the explicit dyadic
+output length. This proves both claims.
+\end{proof}
+
+\newpage
+\section{Consequences for games}\label{sec:applications}
+\topic{Entropy games.}
+In an entropy game, Despot and Tribune alternately choose actions.
+An action can leave several possible successors. Despot seeks to minimize
+the exponential growth rate of the number of possible plays and Tribune
+seeks to maximize it. With positional choices fixed, the two transition
+matrices record the possible successors of each action. One round
+corresponds to the product $AB$.
+
+For growth counted over all initial Despot states, the number of paths of $\ell$
+rounds is the sum of the entries of $(AB)^\ell$. Its $\ell$th root tends
+to $\rho(AB)$ by the spectral radius formula. Asarin et al.~\cite{asarin}
+prove the minimax identity for independent rows and optimality of constant
+strategies in the matrix multiplication game and positional strategies in
+the entropy game. Theorem~\ref{thm:main} therefore decides the strict
+threshold for this growth factor. We compare the growth factor itself with a rational threshold.
+A bound given in logarithmic units would require additional care with
+the threshold encoding.
+
+The same authors placed the strict threshold problem in
+$\mathsf{NP}\cap\mathsf{coNP}$. Akian et al.~\cite{operator} give a
+polynomial-time algorithm when the number of Despot states with a
+nontrivial choice is fixed. Allamigeon et al.~\cite{rank} give polynomial
+bounds for the original entropy games at fixed rank. Those algorithms
+also address strategy computation. Our comparison allows the rank and
+the number of choices to grow with the input.
+
+\topic{Recursive games.}
+For one player, the algorithms of Etessami, Stewart and
+Yannakakis~\cite{mdp} treat quantitative approximation as well as
+qualitative questions. Our two-player argument uses the special role of
+the endpoint one. It would not distinguish two extinction probabilities
+strictly between zero and one.
+
+\begin{corollary}\label{cor:recursive}
+In a one-exit recursive simple stochastic game, deciding whether the
+termination value of a given vertex is one takes deterministic polynomial time.
+\end{corollary}
+\begin{proof}
+Apply the polynomial construction of Etessami and
+Yannakakis~\cite[Theorem 9.2, part 2]{ey}. It assigns to the vertex
+a type of a branching game with the same extinction value as the
+termination value at the vertex. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\topic{Recovering a witnessing policy.}
+Suppose the answer is yes. In the branching case fix one winning initial
+type. Take one row of $A$ or one type owned by Eve and split its menu
+in half. Run the test again with only the first half available. Keep that
+half if the answer is yes. Otherwise every winning static choice must
+use the other half, so we keep it. Repeat until all these menus are singletons. This takes
+at most $\sum_i\lceil\log_2 d_i\rceil$ additional decisions for menu
+sizes $d_i$. In the branching case the resulting restricted game still
+has value one. Its only policy for Eve therefore wins against unrestricted
+opposition. The same restriction argument applies to the first player's
+matrix, using constant optimality in the restricted game.
+
+\newpage
+\section{Scope of the formal proof}\label{sec:lean}
+The Lean 4.34.1 development uses a positive test vector to define an upper
+spectral bound, then proves agreement with Mathlib's complex spectral
+radius. The main statements take a dyadic point satisfying the specified
+residual inequality. They quantify over every such answer. The table
+lists the corresponding declarations, with the common \code{Spectral}
+namespace omitted.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.435\linewidth}p{.52\linewidth}@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Identification of the radius & \code{rad\_eq\_spectralRadius}\\
+Separation and the inverse bound & \code{eigenvalue\_gap\_padded}, \code{low\_region\_bound}\\
+Nonexpansion and integer decision & \code{unitMap\_nonexpanding}, \code{unit\_classify\_dyadic}\\
+Matrix comparison & \code{entropy\_decode}\\
+Survival and perturbation & \code{Branch.Law.survival\_criterion}\newline
+\code{Branch.Law.extinction\_iff\_below}\\
+Extinction for static policies & \code{Branch.Game.branching\_decode}\\
+Accuracy of an oracle reply & \code{unit\_oracle\_precision}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof of \code{unit\_query\_dyadic\_exists} rounds a real fixed
+point to $k+1$ fractional bits. Nonexpansion bounds the residual by
+twice the rounding error. The accompanying \code{Bridge.lean} derives
+bounds on the signed numerators and composes existence with both decoders.
+
+Lean defines survival by a limit of finite-generation probabilities.
+The identification with survival on infinite histories, the strategy
+theorems and Theorem~\ref{thm:fp} lie outside the formalization.
+The bit complexity proof in Section~\ref{sec:bits} and the applications
+in Section~\ref{sec:applications} are also informal.
+
+{\small\itshape An AI assistant drafted this manuscript from the supplied
+Lean proofs and the references below.\par}
+
+\begingroup
+\small
+\begin{thebibliography}{6}
+\setlength{\itemsep}{4pt}
+\bibitem{operator}
+M.~Akian, S.~Gaubert, J.~Grand-Clément and J.~Guillaud.
+\href{https://doi.org/10.1007/s00224-019-09925-z}{The operator approach to entropy games}.
+\emph{Theory of Computing Systems} 63, 1089--1130, 2019.
+\bibitem{rank}
+X.~Allamigeon, S.~Gaubert, R.~D.~Katz and M.~Skomra.
+\href{https://doi.org/10.1016/j.ic.2024.105236}{Universal complexity bounds based on value iteration for stochastic mean payoff games and entropy games}.
+\emph{Information and Computation} 302, 105236, 2025.
+\bibitem{asarin}
+E.~Asarin, J.~Cervelle, A.~Degorre, C.~Dima, F.~Horn and V.~Kozyakin.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2016.11}{Entropy games and matrix multiplication games}.
+\emph{STACS}, 2016. \href{https://arxiv.org/abs/1506.04885}{Extended version}.
+\bibitem{mdp}
+K.~Etessami, A.~Stewart and M.~Yannakakis.
+\href{https://doi.org/10.1287/moor.2018.0970}{Polynomial time algorithms for branching Markov decision processes and probabilistic min(max) polynomial Bellman equations}.
+\emph{Mathematics of Operations Research} 45, 34--62, 2020.
+\bibitem{ey}
+K.~Etessami and M.~Yannakakis.
+\href{https://doi.org/10.1145/2699431}{Recursive Markov decision processes and recursive stochastic games}.
+\emph{Journal of the ACM} 62(2), 2015.
+\href{https://homepages.inf.ed.ac.uk/kousha/j_sub_rmdp_rssg.pdf}{Author version}, Section~9.
+\bibitem{fp}
+OpenAI.
+\href{https://mathcommunity.github.io/oai-math-revised/papers/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf}{Strongly polynomial linear programming}.
+24 November 2026, Theorem~8, p.~38.
+\end{thebibliography}
+\endgroup
+\end{document}

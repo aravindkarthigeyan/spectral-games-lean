@@ -1,0 +1,5 @@
+'Spectral.Review.below_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Review.branching_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Review.numerator_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Review.entropy_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Review.branching_short' depends on axioms: [propext, Classical.choice, Quot.sound]

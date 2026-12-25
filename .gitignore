@@ -1,0 +1,12 @@
+.lake/
+*.olean
+*.ilean
+*.olean.*
+__pycache__/
+*.pyc
+.replay/
+paper/*.aux
+paper/*.out
+paper/*.log
+paper/*.synctex.gz
+SpectralReview/rebuild.log

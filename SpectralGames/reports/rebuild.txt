@@ -1,0 +1,91 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+PASS Spectral.Base
+PASS Spectral.Gap
+PASS Spectral.Branch
+PASS Spectral.LogMap
+PASS Spectral.Bounds
+PASS Spectral.Inverse
+PASS Spectral.Perron
+PASS Spectral.Reach
+PASS Spectral.Rows
+PASS Spectral.BranchSCC
+PASS Spectral.BranchLimit
+PASS Spectral.Connect
+PASS Spectral.Blocks
+PASS Spectral.Radius
+PASS Spectral.BranchGlobal
+PASS Spectral.Decision
+PASS Spectral.Scaling
+PASS Spectral.Unit
+PASS Spectral.Entropy
+PASS Spectral.BranchGame
+PASS Spectral.Precision
+PASS Spectral.Results
+PASS Spectral
+Spectral.entropy_decode {I J : Type} [Fintype I] [Fintype J] {u : I → ℤ} {m : I → ℕ} {d e s U V b : ℕ} {t : ℝ}
+  [Nonempty I] (A : RowFamily I J) (B : RowFamily J I) (hd : 0 < d) (he : 0 < e) (hs : 1 ≤ s) (ht : ↑d * ↑e * t = ↑s)
+  (hA : A.Encoded d U) (hB : B.Encoded e V) (hb : s + Fintype.card J * (U * V) + 1 ≤ 2 ^ b)
+  (hz : UnitQuery (entropyTest (A.scale d) (B.scale e)) s (Fintype.card J * (U * V)) b (readDyadic u m)) :
+  (∃ p, ∀ (q : B.Policy), (spectralRadius ℂ ((A.mat p * B.mat q).map ⇑(algebraMap ℝ ℂ))).toReal < t) ↔
+    decodeUnit Finset.univ b u m = true
+Spectral.Branch.Game.branching_decode {I : Type} [Fintype I] {u : I → ℤ} {m : I → ℕ} {b D W : ℕ} (G : Branch.Game I D W)
+  [DecidableEq I]
+  (hb : Branch.Game.threshold (Fintype.card I) D W + Branch.Game.threshold (Fintype.card I) D W * W + 1 ≤ 2 ^ b)
+  (hz :
+    UnitQuery G.rows.test (Branch.Game.threshold (Fintype.card I) D W) (Branch.Game.threshold (Fintype.card I) D W * W)
+      b (readDyadic u m))
+  (i : I) :
+  (∃ p, ∀ (q : G.Policy), Filter.Tendsto (fun n => (G.law (G.play p q)).generation n i) Filter.atTop (nhds 0)) ↔
+    decodeUnit {i} b u m = true
+Spectral.Branch.Law.extinction_iff_below {I : Type} [Fintype I] {O : I → Type} [(i : I) → Fintype (O i)]
+  (b : Branch.Law I O) (i : I) (n D U : ℕ) (hn : Fintype.card I ≤ n) (hD : 0 < D)
+  (hM : ∀ (i j : I), ∃ z, ↑D * b.mean i j = ↑z ∧ |z| ≤ ↑U) :
+  b.survival i = 0 ↔ ∃ s, Below {i} 1 (b.pert (Branch.eta n D U) s)
+Spectral.unit_classify_dyadic {I : Type} {b s U : ℕ} [Fintype I] {T : RowTest I} {u : I → ℤ} {m : I → ℕ} {A : Finset I}
+  (hs : 1 ≤ s) (hb : s + U + 1 ≤ 2 ^ b) (hi : T.Integral U) (ha : A.Nonempty)
+  (hz : UnitQuery T s U b (readDyadic u m)) : T.Wins (Below ↑A ↑s) ↔ decodeUnit A b u m = true
+Spectral.unit_query_dyadic_exists {I : Type} [Fintype I] (T : RowTest I) (s U b : ℕ) (hs : 1 ≤ s) :
+  ∃ u, UnitQuery T s U b (readDyadic u fun x => unitPrecision (Fintype.card I) b + 1)
+'Spectral.perron' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.rad_eq_spectralRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.eigenvalue_gap_padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.low_region_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.unitMap_nonexpanding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.unitMap_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.unit_query_dyadic_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.unit_classify_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.entropy_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Law.tendsto_generation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Law.survival_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Law.connected_perturbation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Law.extinction_iff_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Law.least_extinction_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Game.branching_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.Branch.Game.branching_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spectral.unit_oracle_precision' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 23 modules and 18 axiom reports
+replaying Spectral.Scaling
+replaying Spectral.Connect
+replaying Spectral.Unit
+replaying Spectral.Blocks
+replaying Spectral.Precision
+replaying Spectral.BranchGame
+replaying Spectral.LogMap
+replaying Spectral.Perron
+replaying Spectral.Inverse
+replaying Spectral.BranchGlobal
+replaying Spectral.Base
+replaying Spectral.Bounds
+replaying Spectral.Radius
+replaying Spectral.BranchLimit
+replaying Spectral.Gap
+replaying Spectral.Reach
+replaying Spectral.Results
+replaying Spectral.Decision
+replaying Spectral.BranchSCC
+replaying Spectral.Rows
+replaying Spectral.Branch
+replaying Spectral.Entropy
+replaying Spectral
+PASS kernel replay

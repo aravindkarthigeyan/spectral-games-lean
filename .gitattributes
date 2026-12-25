@@ -1,0 +1,4 @@
+# Preserve the byte sequences covered by the verification manifests.
+* -text
+*.pdf binary
+*.zip binary
